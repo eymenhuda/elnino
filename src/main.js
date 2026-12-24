@@ -78,6 +78,7 @@ function load_script(src) {
 async function main() {
   await load_script('src/core.js');
   logger.init();
+  mark_time('main: start');
 
   version.init();
 
@@ -126,8 +127,10 @@ async function main() {
   await load_script('src/native/arena.js');
   await load_script('src/userland.js');
   await load_script('src/webkit/fontranges-entry.js');
+  mark_time('main: scripts loaded');
 
   const result = await fontranges_main();
+  mark_time('main: chain returned');
 
   if (!result.ok) {
     logger.error(`verdict: ${result.verdict}`);
@@ -143,6 +146,14 @@ async function main() {
   // mixed-content-blocked, so this works from https/GitHub too). elfldr
   // downloads + spawns pldmgr itself. We wait a moment so elfldr has bound 9021.
   try {
+    // Diagnostic switches: ?nopld=1 skips the auto pldmgr navigation (tests the
+    // jailbreak's stability on its own); ?plddelay=<ms> changes the 3 s wait.
+    if (/(?:\?|&)nopld=1\b/.test(window.location.search)) {
+      logger.info('pldmgr autoload skipped (?nopld=1) — console stays on this page.');
+      return;
+    }
+    const pmDelayMatch = /(?:\?|&)plddelay=(\d+)\b/.exec(window.location.search);
+    const pmDelay = pmDelayMatch ? Math.max(0, Math.min(60000, Number(pmDelayMatch[1]))) : 3000;
     // NOTE: must be an UNCOMPRESSED host. GitHub Pages (and many CDNs) gzip
     // this .elf (Content-Encoding: gzip), which elfldr's sceHttp fetch cannot
     // handle -- it mallocs Content-Length (the COMPRESSED size) and reads gzip
@@ -154,7 +165,7 @@ async function main() {
     logger.info('');
     logger.info('=== Jailbreak complete — loading PS5 Payload Manager v0.6.6 now… ===');
     logger.info(`via elfldr: ${dest}`);
-    setTimeout(() => { try { window.location.href = dest; } catch (e) {} }, 3000);
+    setTimeout(() => { try { window.location.href = dest; } catch (e) {} }, pmDelay);
   } catch (e) {
     logger.error(`pldmgr autoload: ${(e && e.message) || e}`);
   }
@@ -188,8 +199,8 @@ function show_success() {
   try {
     const el = document.getElementById('success-banner');
     if (el) {
-      el.innerHTML =
-        '\uD83C\uDFC4 <strong>Jailbreak complete!</strong> ElNino rode the wave all the way in &mdash; your PS5 is yours now. Go have some fun. \uD83E\uDD19';
+      el.textContent =
+        'Jailbreak complete! ElNino rode the wave all the way in — your PS5 is yours now. Go have some fun.';
       el.hidden = false;
     }
     set_status('Jailbroken');
