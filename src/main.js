@@ -79,6 +79,8 @@ async function main() {
   await load_script('src/core.js');
   logger.init();
 
+  logger.info(`=== Attempt ${read_retry_count() + 1}/${AUTO_RETRY_MAX + 1} ===`);
+
   // Diagnostic: ?simfail=1 shows one fake transient failure so the automatic
   // reload/retry path can be verified without waiting for a real
   // P12FD_ENTRY_MISS. ?simfail=always repeats it to test the retry limit.
