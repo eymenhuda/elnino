@@ -79,7 +79,6 @@ async function main() {
   await load_script('src/core.js');
   logger.init();
 
-  logger.info(`=== Attempt ${read_retry_count() + 1}/${AUTO_RETRY_MAX + 1} ===`);
 
   version.init();
 
