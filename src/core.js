@@ -37,8 +37,8 @@ const logger = {
   },
 
   // Shown once per page load, the first time an error ([-]) is logged: tells the
-  // user the run failed and they should restart. On an auto-retry the page
-  // reloads and this clears; on a dead-end it stays visible.
+  // user the run failed and they should close/reopen the app or restart.
+  // On a successful run the page navigates away.
   restart_notice() {
     if (this._restart_shown) return;
     this._restart_shown = true;
