@@ -1,4 +1,16 @@
 //#region FontRanges native entry
+// FontRanges timing overrides (defaults are the tuned 1.0.8-beta01 values):
+//   ?fryield=<ms>  async redirect yield (default 10)
+//   ?frdelay=<ms>  stage delay (default 10)
+const OP_FR_QUERY = (function () { try { return window.location.search || ''; } catch (e) { return ''; } })();
+function op_fr_query_ms(name, fallback) {
+  const m = new RegExp('[?&]' + name + '=(\\d+)').exec(OP_FR_QUERY);
+  if (!m) return fallback;
+  const v = Number(m[1]);
+  return Number.isFinite(v) ? Math.max(0, Math.min(500, v)) : fallback;
+}
+const FR_YIELD_MS = op_fr_query_ms('fryield', 10);
+const FR_STAGE_DELAY_MS = op_fr_query_ms('frdelay', 10);
 // Reads for locate_stage + the 64 KiB GOT scan + the native pivot/syscall setup
 // consume more than the old 160 P45 cycles; 256 leaves headroom without tripling canvas count.
 const FR_MAX_CYCLES = 256;
@@ -219,7 +231,7 @@ function fr_yield(ms) {
 
 async function fr_async_redirect(address, label) {
   fr_sync_redirect(address, label);
-  await fr_yield(80);
+  await fr_yield(FR_YIELD_MS);
 }
 
 function fr_read_memory(address, length, label) {
@@ -608,7 +620,7 @@ function fr_init_stage_two() {
       fr_plan[3 + i] = { from: ds[i].from, to: ds[i].to, targetLo: a.lo, targetHi: a.hi, label: 'FA-VT-P' + i };
     }
     fr_init_walk();
-  }, 100);
+  }, FR_STAGE_DELAY_MS);
 }
 
 function fr_init_stage_one() {
@@ -652,7 +664,7 @@ function fr_init_stage_one() {
     }
     fr_log('FA', fr_ptr_text(fr_leaked_lo, fr_leaked_hi));
     fr_init_stage_two();
-  }, 100);
+  }, FR_STAGE_DELAY_MS);
 }
 
 function fr_prepare() {
