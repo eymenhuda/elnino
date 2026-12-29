@@ -99,7 +99,7 @@ async function main() {
     return;
   }
 
-  logger.info(`Detected PS5 firmware ${FW_VERSION} ÔÇö supported.`);
+  logger.info(`Detected PS5 firmware ${FW_VERSION} - supported.`);
 
   await load_script(`src/firmware/offsets/${FW_VERSION}.js`);
   if (typeof OFFSETS === 'undefined' || OFFSETS.firmware !== FW_VERSION) {
@@ -195,7 +195,7 @@ async function main() {
     // jailbreak's stability on its own); ?plddelay=<ms> changes the fixed wait;
     // ?readypoll=1 probes elfldr on 9021 and hands off as soon as it responds.
     if (params.get('nopld') === '1' || params.get('noautoload') === '1') {
-      logger.info('pldmgr autoload skipped (?nopld=1) ÔÇö console stays on this page.');
+      logger.info('pldmgr autoload skipped (?nopld=1) - console stays on this page.');
       return;
     }
     const pmDelayMatch = /(?:\?|&)plddelay=(\d+)\b/.exec(window.location.search);
@@ -216,7 +216,7 @@ async function main() {
     } catch (e) {}
     const dest = 'http://127.0.0.1:9021/?uri=' + encodeURIComponent(pmUrl);
     logger.info('');
-    logger.info('=== Jailbreak complete ÔÇö loading PS5 Payload Manager v0.6.6 nowÔÇĞ ===');
+    logger.info('=== Jailbreak complete - loading PS5 Payload Manager v0.6.6 nowÔÇĞ ===');
     logger.info(`via elfldr: ${dest}`);
     const go = () => { try { window.location.href = dest; } catch (e) {} };
     // On plain HTTP pages (LAN test server / installed autoloader page) poll
@@ -254,7 +254,7 @@ function show_firmware(fw, supported) {
   try {
     const el = document.getElementById('fw-detect');
     if (!el) return;
-    el.textContent = `PS5 firmware ${fw} ÔÇö ${supported ? 'supported' : 'not supported'}`;
+    el.textContent = `PS5 firmware ${fw} - ${supported ? 'supported' : 'not supported'}`;
     el.classList.remove('fw-ok', 'fw-bad');
     el.classList.add(supported ? 'fw-ok' : 'fw-bad');
     el.hidden = false;
@@ -276,7 +276,7 @@ function show_success() {
     const el = document.getElementById('success-banner');
     if (el) {
       el.innerHTML =
-        '\uD83C\uDFC4 <strong>Jailbreak complete!</strong> ElNino rode the wave all the way in &mdash; your PS5 is yours now. Go have some fun. \uD83E\uDD19';
+        'Jailbreak complete! ElNino rode the wave all the way in - your PS5 is yours now. Go have some fun.';
       el.hidden = false;
     }
     set_status('Jailbroken');

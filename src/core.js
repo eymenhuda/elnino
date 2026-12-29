@@ -129,13 +129,13 @@ function screen_step(tag, data) {
       // For PROBE-POST/PRE the data is "name|extra" — show just the extra as the reason.
       const detail = tag === 'PROBE-POST' || tag === 'PROBE-PRE' ? d.slice(d.indexOf('|') + 1) : d;
       const reason = String(detail).slice(0, 90).trim();
-      logger.error(`\u2717 ${what}${reason ? ' \u2014 ' + reason : ''}`);
+      logger.error(`[fail] ${what}${reason ? ' - ' + reason : ''}`);
       return;
     }
 
     if (!label || screen_shown.has(label)) return; // one line per step
     screen_shown.add(label);
-    logger.info(`\u2713 ${label}`);
+    logger.info(`[ok] ${label}`);
   } catch (ignore_screen_step) {}
 }
 //#endregion
