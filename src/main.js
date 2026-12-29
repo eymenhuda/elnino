@@ -329,15 +329,15 @@ function schedule_auto_retry(verdict) {
   const text = String(verdict || '');
   if (!/^(?:P12FD_|P12V|P12VB|STAGE_STOP)/.test(text)) return;
   const done = read_retry_count();
+  const failedAttempt = done + 1;
   if (done >= AUTO_RETRY_MAX) {
     clear_retry_count();
-    logger.info(`Auto-retry limit reached (${AUTO_RETRY_MAX + 1} attempts) - restart PS5 and try again.`);
+    logger.info(`Auto-retry limit reached (attempt ${failedAttempt}/${AUTO_RETRY_MAX + 1}) - restart PS5 and try again.`);
     return;
   }
-  const nextAttempt = done + 2;
   write_retry_count(done + 1);
-  logger.info(`=== Retrying automatically (attempt ${nextAttempt}/${AUTO_RETRY_MAX + 1}) without rebooting ===`);
-  set_status(`Retrying (${nextAttempt}/${AUTO_RETRY_MAX + 1})...`);
+  logger.info(`=== Retrying automatically (attempt ${failedAttempt}/${AUTO_RETRY_MAX + 1}) without rebooting ===`);
+  set_status(`Retrying (${failedAttempt}/${AUTO_RETRY_MAX + 1})...`);
   setTimeout(() => {
     try { window.location.reload(); } catch (ignore) {
       try { window.location.href = window.location.href; } catch (ignore2) {}
