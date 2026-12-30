@@ -146,6 +146,8 @@ async function main() {
   const result = await fontranges_main();
   mark_time('main: chain returned');
 
+  try { if (window.__p12fdTrace) logger.info(`p12fd-pipe2 trace: ${window.__p12fdTrace}`); } catch (ignore_trace) {}
+
   if (!result.ok) {
     logger.error(`verdict: ${result.verdict}`);
     return;
@@ -202,6 +204,11 @@ async function main() {
       }
       return { ok: false, ms: Math.round(perf_now() - started), attempts, lastErr };
     };
+    // TEST SERVER MODE: disable Payload Manager handoff so background payloads
+    // (kstuff/shadowmount etc.) cannot interfere with stability tests.
+    logger.info('pldmgr autoload disabled on test server - staying on page.');
+    return;
+
     if (params.get('probe9021') === '1') {
       logger.info('probe9021: elfldr 127.0.0.1:9021 yoklaniyor...');
       const probe = await waitForElfldr(3000);
