@@ -112,9 +112,9 @@ async function main() {
   const bootQuery = window.location.search || '';
   const bootScript = /(?:\?|&)(?:full|debug|slow)=1\b/.test(bootQuery)
  ? 'src/native/boot.original.js'
- : /(?:\?|&)unmin=1\b/.test(bootQuery)
- ? 'src/native/boot.fast.js'
- : 'src/native/boot.fast.min.js';
+ : /(?:\?|&)min=1\b/.test(bootQuery)
+ ? 'src/native/boot.fast.min.js'
+ : 'src/native/boot.fast.js';
   const chainScripts = [
     `src/firmware/offsets/${FW_VERSION}.js`,
     `src/firmware/calibration/${FW_VERSION}.js`,
