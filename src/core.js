@@ -101,11 +101,11 @@ const SCREEN_STEPS = [
   ['p12esc2-elx-ret', 'ELF: entry returned'],
 ];
 
-// Live detailed streaming is ON by default from the start (FontRanges phase
-// included), so every [time]/[probe] line reaches the page log.
-// ?livedetail=0 or ?liveall=0 disables it.
+// Live detailed streaming is ON by default after HANDOFF_READY (same as
+// ?livedetail=1). ?livedetail=0 or ?liveall=0 disables it; ?liveall=1 also
+// turns it on from the start, including the heap-sensitive FontRanges phase.
 const __LIVE_DETAIL = (function () { try { const q = window.location.search || ''; return !/(?:\?|&)(?:livedetail|liveall)=0\b/.test(q); } catch (e) { return true; } })();
-let __live_detail_on = __LIVE_DETAIL;
+let __live_detail_on = false;
 try { if (/(?:\?|&)liveall=1\b/.test(window.location.search || '')) __live_detail_on = true; } catch (e) {}
 const screen_shown = new Set();
 
