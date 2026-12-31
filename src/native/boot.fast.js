@@ -811,7 +811,6 @@ async function boot_native_stage(handoff) {
       beacon('FR-RELEASE', `sprays=${releasedSprays}`);
       try { logger.info(`FR-RELEASE|sprays=${releasedSprays}`); } catch (ignore_direct_log) {}
       flush_beacons();
-      try { probePost('FR-RELEASE', `sprays=${releasedSprays}`); } catch (ignore_fr_release_probe) {}
     } catch (ignore_release) {}
 
     mark_time('native: setjmp captured, ROP chain start');
