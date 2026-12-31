@@ -7,12 +7,9 @@ window.__PS5_FAST_BOOT = true;
 //   ?copywait=<ms> floor for the wait right after each GPU copy (default 2 ms)
 //   ?spin=<ms>     cap for p12fdSpin() busy-wait calls (default 3 ms; 0 caused P12FD_PIPE_SLOT_FAIL)
 //   ?gpuwait=<ms>  the one long GPU DMA completion wait (default 20 ms)
-//   ?p12fdsimmiss=1  test hook: drop the first 4 KB coarse scan results so the
-//                    fine-scan fallback runs (log: P12FD_SIM_MISS|stage=0)
 const P12_QUERY = (function () {
   try { return window.location.search || ''; } catch (e) { return ''; }
 })();
-const P12_SIM_FINE_MISS = /(?:\?|&)p12fdsimmiss=1\b/.test(P12_QUERY);
 function p12_query_ms(name, fallback) {
   const m = new RegExp('[?&]' + name + '=(\\d+)').exec(P12_QUERY);
   if (!m) return fallback;
@@ -3502,10 +3499,6 @@ return;
     let p12fdRetryStage = 0;
     let p12fdMaxK = 6;
     let p12fdMaxFd = 0x83c;
-    if (P12_SIM_FINE_MISS) {
-      for (let p12fdSimI = 0; p12fdSimI < p12fdAll.length; p12fdSimI++) p12fdAll[p12fdSimI].pays = 0;
-      try { logger.info('P12FD_SIM_MISS|stage=0'); } catch (ignore_direct_log) {}
-    }
     const p12fdPayCount = () => p12fdAll.reduce((n, s) => n + (s.pays > 0 ? 1 : 0), 0);
     try { logger.info('P12FD_SCAN0|payPages=' + p12fdPayCount()); } catch (ignore_direct_log) {}
     if (p12fdPayCount() === 0) {
