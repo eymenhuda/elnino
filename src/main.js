@@ -235,7 +235,7 @@ async function main() {
     } catch (e) {}
     const dest = 'http://127.0.0.1:9021/?uri=' + encodeURIComponent(pmUrl);
     logger.info('');
-    logger.info('=== Jailbreak complete — loading PS5 Payload Manager v0.6.6 now… ===');
+    logger.info('=== Jailbreak complete — loading PS5 Payload Manager now… ===');
     logger.info(`via elfldr: ${dest}`);
     const go = () => { try { window.location.href = dest; } catch (e) {} };
     // On plain HTTP pages (LAN test server / installed autoloader page) poll
